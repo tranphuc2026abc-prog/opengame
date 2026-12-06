@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cặp đôi sắc màu</title><style>:root{--accent:#f5b8df;--glow:#503954}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Cặp đôi sắc màu</h1><p>Lật hai ô mỗi lượt để tìm cặp trùng nhau. Hoàn thành với ít lượt nhất.</p><div id="levels" class="row"><button data-size="6">Dễ</button><button data-size="12">Vừa</button><button data-size="20">Khó</button></div><p id="score" class="stat"></p><div class="grid" id="board"></div><div class="row"><button class="primary" id="reset">Xáo lại</button></div><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const figures=['☀','☂','★','♣','♥','◆','▲','✿','☾','✚'];
+let size=6,cards,open,matched,attempts,pending;
+function reset(){
+ clearTimeout(pending);pending=null;open=[];matched=new Set();attempts=0;
+ cards=figures.slice(0,size/2).flatMap(x=>[x,x]);
+ for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+ get('board').style.gridTemplateColumns='repeat('+(size===6?3:4)+',1fr)';
+ get('msg').textContent='Chọn hai ô.';draw();
+}
+function draw(){
+ get('score').textContent='Cặp '+matched.size/2+'/'+size/2+' · '+attempts+' lượt';
+ get('board').replaceChildren(...cards.map((icon,i)=>{
+  const b=document.createElement('button'),show=matched.has(i)||open.includes(i);
+  b.textContent=show?icon:'?';b.className=matched.has(i)?'ok':'';
+  b.setAttribute('aria-label','Ô '+(i+1)+(show?', '+icon:''));
+  b.disabled=matched.has(i)||open.includes(i);
+  b.onclick=()=>flip(i);return b;
+ }));
+}
+function flip(i){
+ if(pending||open.includes(i)||matched.has(i))return;
+ open.push(i);
+ if(open.length===2){
+  attempts++;const [a,b]=open;
+  if(cards[a]===cards[b]){matched.add(a);matched.add(b);open=[];get('msg').textContent=matched.size===size?'Hoàn thành trong '+attempts+' lượt!':'Ghép đúng.';}
+  else{get('msg').textContent='Chưa khớp. Nhớ vị trí nhé!';pending=setTimeout(()=>{open=[];pending=null;draw();},700);}
+ }
+ draw();
+}
+get('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>{size=Number(b.dataset.size);reset();});
+get('reset').onclick=reset;reset();
+</script></body></html>

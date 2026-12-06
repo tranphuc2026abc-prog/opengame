@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Truyện kể ba lựa chọn</title><style>:root{--accent:#ffd784;--glow:#38466d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Truyện kể ba lựa chọn</h1><p>Chuẩn bị ngày hội trường. Giữ đủ ngân sách và thời gian, đồng thời tạo một ngày hội vui.</p><p id="score" class="stat"></p><div class="panel"><p id="scene"></p><div id="choices" class="row"></div></div><button id="reset" class="primary">Chơi lại</button><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const scenes=[
+ ['Sân trường chưa có khu trưng bày.',[['Mượn bàn từ các lớp',1,2,3],['Thuê quầy gấp',3,0,4],['Trưng bày dọc hành lang',0,1,1]]],
+ ['Trời chuyển mưa. Phải quyết định nơi chơi.',[['Chuyển trò chơi vào lớp',0,2,3],['Dựng bạt ngoài sân',3,1,4],['Chỉ tổ chức phần sân khấu',0,0,1]]],
+ ['Còn phần hoạt động chung.',[['Học sinh tự dẫn trò',1,2,5],['Tổ chức góc chơi luân phiên',2,1,4],['Rút gọn hoạt động',0,0,1]]]
+];
+let n,money,time,joy,done;
+function reset(){n=0;money=5;time=5;joy=0;done=false;get('msg').textContent='Mục tiêu: đạt ít nhất 10 điểm vui.';draw();}
+function draw(){
+ get('score').textContent='Ngân sách '+money+' · Thời gian '+time+' · Điểm vui '+joy;
+ get('choices').replaceChildren();
+ if(done){get('scene').textContent=joy>=10?'Ngày hội thành công!':'Ngày hội đã kết thúc. Thử lựa chọn khác để đạt 10 điểm.';return;}
+ const [scene,choices]=scenes[n];get('scene').textContent=scene;
+ choices.forEach(([text,cost,hours,points])=>{const b=document.createElement('button');b.textContent=text+' ('+cost+' ngân sách, '+hours+' thời gian, +'+points+' vui)';b.disabled=cost>money||hours>time;b.onclick=()=>{if(!b.disabled&&!done){money-=cost;time-=hours;joy+=points;n++;done=n===scenes.length;draw();}};get('choices').append(b);});
+}
+get('reset').onclick=reset;reset();
+</script></body></html>

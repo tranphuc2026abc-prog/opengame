@@ -1,0 +1,21 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chuỗi lệnh nhà kính</title><style>:root{--accent:#ffd784;--glow:#38466d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Chuỗi lệnh nhà kính</h1><p>Xếp các lệnh hướng, rồi bấm Chạy thử. Xe phải đi qua ô quả trước khi đến cổng. Ô đá làm hỏng lượt chạy.</p><p id="stats" class="stat"></p><div class="grid" id="board" style="grid-template-columns:repeat(5,1fr)"></div><div class="row" id="keys"></div><div class="panel" id="program"></div><div class="row"><button id="run" class="primary">Chạy thử</button><button id="undo">Xóa lệnh cuối</button><button id="next">Màn tiếp</button><button id="reset">Làm lại</button></div><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const maps=[
+ ['S...E','..F..','.....','.....'],
+ ['S.#.E','..#..','..F..','.....'],
+ ['S.#.E','.##..','...F.','.....']
+];
+const dirs=[['↑',-1,0],['→',0,1],['↓',1,0],['←',0,-1]];
+let stage=0,program,pos,got,won;
+function reset(){program=[];pos=0;got=false;won=false;get('msg').textContent='Xếp tối đa 10 lệnh.';draw();}
+function draw(){const grid=maps[stage].join('');get('stats').textContent='Màn '+(stage+1)+'/3';
+get('program').textContent=program.map(d=>dirs[d][0]).join(' ')||'Chưa có lệnh';
+get('board').replaceChildren(...[...grid].map((c,i)=>{const b=document.createElement('button');b.disabled=true;b.textContent=i===pos?'●':c==='#'?'▩':c==='F'&&!got?'✿':c==='E'?'◎':'·';return b;}));
+get('next').disabled=!won;get('run').disabled=won||!program.length;get('undo').disabled=won||!program.length;}
+dirs.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(!won&&program.length<10){program.push(i);draw();}};get('keys').append(b);});
+get('undo').onclick=()=>{if(!won){program.pop();draw();}};
+get('run').onclick=()=>{if(get('run').disabled)return;const grid=maps[stage].join('');pos=0;got=false;
+for(const d of program){const [,dr,dc]=dirs[d],r=Math.floor(pos/5)+dr,c=pos%5+dc;if(r<0||r>3||c<0||c>4||grid[r*5+c]==='#'){get('msg').textContent='Xe gặp đá hoặc ra ngoài lưới.';draw();return;}pos=r*5+c;if(grid[pos]==='F')got=true;}
+won=grid[pos]==='E'&&got;get('msg').textContent=won?'Đã đưa quả về cổng!':'Xe cần lấy quả và kết thúc tại cổng.';draw();};
+get('reset').onclick=reset;get('next').onclick=()=>{if(won){stage=(stage+1)%3;reset();}};reset();
+</script></body></html>

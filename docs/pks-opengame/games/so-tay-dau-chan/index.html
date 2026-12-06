@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sổ tay dấu chân</title><style>:root{--accent:#ffd784;--glow:#38466d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Sổ tay dấu chân</h1><p>Mỗi lần mở thêm manh mối, giá trị của đáp án giảm. Quan sát kỹ trước khi đoán.</p><p id="score" class="stat"></p><ol id="clues"></ol><div id="answers" class="row"></div><button id="hint">Mở thêm manh mối</button><div class="row"><button id="next" class="primary">Màn tiếp</button><button id="reset">Chơi lại</button></div><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const cases=[
+ [['Tôi thường hoạt động gần bờ nước.','Bàn chân có màng.','Con non nở từ trứng.'],['Heo','Vịt','Mèo'],1],
+ [['Tôi thường sống thành đàn.','Tôi giao tiếp bằng chuyển động để chỉ hướng.','Tôi giúp thụ phấn hoa.'],['Ong mật','Ếch','Nhện'],0],
+ [['Tôi thường kiếm ăn về đêm.','Tôi là động vật có vú.','Tôi định hướng bằng tiếng vang.'],['Cú','Thạch sùng','Dơi'],2],
+ [['Tôi sống trên cạn khi trưởng thành nhưng cần nước để sinh sản.','Con non của tôi bơi dưới nước.','Tôi di chuyển bằng những cú nhảy.'],['Ếch','Cua','Thằn lằn'],0]
+];
+let n,total,hints,done;
+function begin(){n=0;total=0;openCase();}
+function openCase(){hints=1;done=false;get('msg').textContent='Chọn loài hoặc mở thêm manh mối.';draw();}
+function draw(){const [clues,choices]=cases[n];get('score').textContent='Hồ sơ '+(n+1)+'/'+cases.length+' · '+total+' điểm';
+get('clues').replaceChildren(...clues.slice(0,hints).map(t=>{const x=document.createElement('li');x.textContent=t;return x;}));
+get('answers').replaceChildren(...choices.map((c,i)=>{const b=document.createElement('button');b.textContent=c;b.disabled=done;b.onclick=()=>answer(i);return b;}));
+get('hint').disabled=done||hints===3;get('next').disabled=!done;get('next').textContent=n===cases.length-1?'Về hồ sơ đầu':'Hồ sơ tiếp';}
+function answer(i){if(done)return;const [,choices,right]=cases[n];done=true;
+if(right===i){const earn=4-hints;total+=earn;get('msg').textContent='Đúng! +'+earn+' điểm.';}
+else get('msg').textContent='Đáp án: '+choices[right]+'.';
+hints=3;draw();}
+get('hint').onclick=()=>{if(!get('hint').disabled){hints++;draw();}};
+get('next').onclick=()=>{if(done){if(n===cases.length-1)begin();else{n++;openCase();}}};
+get('reset').onclick=begin;begin();
+</script></body></html>

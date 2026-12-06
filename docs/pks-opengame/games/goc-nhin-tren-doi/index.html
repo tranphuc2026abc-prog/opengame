@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Góc nhìn trên đồi</title><style>:root{--accent:#ffd784;--glow:#38466d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Góc nhìn trên đồi</h1><p>Chọn vị trí đặt trạm. Trạm nhìn theo hàng và cột, nhưng vách đá chặn tầm nhìn. Hãy tìm ô nhìn thấy đủ mốc cờ.</p><p id="stats" class="stat"></p><div id="board" class="grid" style="grid-template-columns:repeat(5,1fr)"></div><div class="row"><button id="next" class="primary">Màn tiếp</button><button id="reset">Thử lại</button></div><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const maps=[
+ ['..F..','.....','F....','.....','.....'],
+ ['..F..','.....','..#..','.....','....F'],
+ ['.F...','...#.','....F','.#...','....#']
+];let stage=0,chosen=-1,visible,won;
+function trace(cell,grid){const seen=new Set([cell]),r=Math.floor(cell/5),c=cell%5;
+for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=r+dr,b=c+dc;while(a>=0&&a<5&&b>=0&&b<5&&grid[a*5+b]!=='#'){seen.add(a*5+b);a+=dr;b+=dc;}}return seen;}
+function draw(){const grid=maps[stage].join(''),count=[...grid].filter(x=>x==='F').length;visible=chosen<0?new Set():trace(chosen,grid);const found=[...visible].filter(i=>grid[i]==='F').length;won=found===count;
+get('stats').textContent='Màn '+(stage+1)+'/3 · Thấy '+found+'/'+count+' cờ';
+get('board').replaceChildren(...[...grid].map((v,i)=>{const b=document.createElement('button');b.disabled=v==='#'||v==='F'||won;b.textContent=i===chosen?'◉':v==='#'?'▨':v==='F'?'⚑':'·';b.className=visible.has(i)?'ok':'';b.setAttribute('aria-label','Hàng '+(Math.floor(i/5)+1)+' cột '+(i%5+1));b.onclick=()=>{if(!b.disabled){chosen=i;draw();}};return b;}));
+get('next').disabled=!won;get('msg').textContent=won?'Đã nhìn thấy tất cả cờ!':'Chạm một ô trống để thử.';}
+function start(){chosen=-1;draw();}
+get('reset').onclick=start;get('next').onclick=()=>{if(won){stage=(stage+1)%3;start();}};start();
+</script></body></html>

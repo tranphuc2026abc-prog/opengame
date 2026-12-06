@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PKS Mini Games</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#faf0da;background:radial-gradient(ellipse at top,#28564c,#131e28 72%);font:16px system-ui}main{max-width:590px;margin:auto;padding:24px 17px}h1{margin:0;font-size:clamp(32px,8vw,48px);color:#f3ce87}p{color:#ccded4;line-height:1.45}a{display:grid;grid-template-columns:55px 1fr;gap:16px;align-items:center;text-decoration:none;color:inherit;background:#213839;border:1px solid #527068;border-radius:17px;padding:14px;margin:12px 0}a:focus-visible{outline:3px solid #f3ce87;outline-offset:3px}.mark{display:grid;place-items:center;width:55px;height:55px;border-radius:14px;background:#f3ce87;color:#172d2c;font-size:27px}strong,small{display:block}small{margin-top:4px;color:#ccded4}
+
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}button{color:inherit;background:#213839;border:1px solid #527068;border-radius:999px;padding:8px 11px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#f3ce87;color:#172d2c;font-weight:700}button:focus-visible{outline:3px solid #f3ce87;outline-offset:2px}a[hidden]{display:none}#count{font-size:.89rem;color:#c9dbd1}label[for=search]{display:block;font-size:.9rem;color:#d2e2d9}#search{font:inherit;width:100%;margin-top:5px;padding:10px 12px;background:#122b31;color:inherit;border:1px solid #527068;border-radius:11px}#search:focus{outline:3px solid #f3ce87}</style></head><body><main><h1>PKS Mini Games</h1><p>Chọn trò chơi. Có thể chơi ngoại tuyến.</p><label for="search">Tìm trò chơi</label><input id="search" type="search" autocomplete="off" placeholder="Nhập tên trò chơi"><div class="filters" aria-label="Lọc trò chơi"><button data-filter="all" aria-pressed="true">Tất cả</button><button data-filter="nhanh" aria-pressed="false">Phản xạ</button><button data-filter="do" aria-pressed="false">Giải đố</button><button data-filter="tri" aria-pressed="false">Trí nhớ và kiến thức</button></div><p id="count" aria-live="polite">20 trò chơi</p><div id="catalog">
+<a data-group="nhanh" href="games/chuyen-bay-qua-ban/index.html"><span class="mark" aria-hidden="true">✦</span><span><strong>Chuyến bay qua bản</strong><small>Giao hàng trước khi hết pin</small></span></a>
+<a data-group="nhanh" href="games/nhip-den-hai-dang/index.html"><span class="mark" aria-hidden="true">◷</span><span><strong>Nhịp đèn hải đăng</strong><small>Canh nhịp để phát tín hiệu</small></span></a>
+<a data-group="do" href="games/duong-truyen-ban-lang/index.html"><span class="mark" aria-hidden="true">⟐</span><span><strong>Đường truyền bản làng</strong><small>4 màn nối mạng</small></span></a>
+<a data-group="do" href="games/ma-khoa-tram-may/index.html"><span class="mark" aria-hidden="true">⌗</span><span><strong>Mã khóa trạm máy</strong><small>Giải mã trong 6 lượt</small></span></a>
+<a data-group="do" href="games/kho-hang-tren-doi/index.html"><span class="mark" aria-hidden="true">▣</span><span><strong>Kho hàng trên đồi</strong><small>Đẩy kiện qua ba kho</small></span></a>
+<a data-group="do" href="games/vuon-rau-ba-ngay/index.html"><span class="mark" aria-hidden="true">✿</span><span><strong>Vườn rau ba ngày</strong><small>Lập lịch tưới để tối đa điểm</small></span></a>
+<a data-group="tri" href="games/cap-doi-sac-mau/index.html"><span class="mark" aria-hidden="true">◇</span><span><strong>Cặp đôi sắc màu</strong><small>Tìm cặp với ít lượt lật nhất</small></span></a>
+<a data-group="tri" href="games/thu-thach-tin-hoc/index.html"><span class="mark" aria-hidden="true">?</span><span><strong>Thử thách Tin học</strong><small>10 câu, có đồng hồ và tính điểm</small></span></a>
+
+<a data-group="do" href="games/cho-phien-ti-hon/index.html"><span class="mark" aria-hidden="true">▤</span><span><strong>Chợ phiên tí hon</strong><small>Xếp giỏ theo đơn hàng</small></span></a>
+<a data-group="tri" href="games/so-tay-dau-chan/index.html"><span class="mark" aria-hidden="true">✧</span><span><strong>Sổ tay dấu chân</strong><small>Giải đáp từ manh mối động vật</small></span></a>
+<a data-group="do" href="games/lich-dien-ban-nho/index.html"><span class="mark" aria-hidden="true">ϟ</span><span><strong>Lịch điện bản nhỏ</strong><small>Xếp lịch trong giới hạn công suất</small></span></a>
+<a data-group="tri" href="games/truyen-ke-ba-lua-chon/index.html"><span class="mark" aria-hidden="true">❖</span><span><strong>Truyện kể ba lựa chọn</strong><small>Truyện tương tác · Quản lý nguồn lực</small></span></a>
+<a data-group="do" href="games/ghep-manh-hoa-van/index.html"><span class="mark" aria-hidden="true">◈</span><span><strong>Ghép mảnh hoa văn</strong><small>Nhìn mẫu, tô nửa còn lại</small></span></a>
+<a data-group="do" href="games/coi-nuoc-dau-nguon/index.html"><span class="mark" aria-hidden="true">≈</span><span><strong>Cối nước đầu nguồn</strong><small>Đong nước bằng ba chum</small></span></a>
+<a data-group="nhanh" href="games/hat-giong-theo-gio/index.html"><span class="mark" aria-hidden="true">↗</span><span><strong>Hạt giống theo gió</strong><small>Canh lực ném và hướng gió</small></span></a>
+<a data-group="tri" href="games/nhip-chieng-doi-dap/index.html"><span class="mark" aria-hidden="true">♫</span><span><strong>Nhịp chiêng đối đáp</strong><small>Nghe hoặc nhìn rồi lặp chuỗi</small></span></a>
+<a data-group="do" href="games/doi-xe-buoi-som/index.html"><span class="mark" aria-hidden="true">↔</span><span><strong>Đội xe buổi sớm</strong><small>Chọn tuyến có hạn giờ</small></span></a>
+<a data-group="do" href="games/goc-nhin-tren-doi/index.html"><span class="mark" aria-hidden="true">◎</span><span><strong>Góc nhìn trên đồi</strong><small>Đặt trạm quan sát trên lưới</small></span></a>
+<a data-group="do" href="games/chuyen-thu-qua-deo/index.html"><span class="mark" aria-hidden="true">✉</span><span><strong>Chuyển thư qua đèo</strong><small>Cân đối thời gian và sức leo</small></span></a>
+<a data-group="tri" href="games/chuoi-lenh-nha-kinh/index.html"><span class="mark" aria-hidden="true">⌘</span><span><strong>Chuỗi lệnh nhà kính</strong><small>Lập chuỗi lệnh cho xe thu hoạch</small></span></a>
+</div></main><script>
+const filters=[...document.querySelectorAll('[data-filter]')], cards=[...document.querySelectorAll('#catalog a')];
+const search=document.getElementById('search');
+const normalize=text=>text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+let group='all';
+function show(){
+ const query=normalize(search.value.trim());
+ let visible=0;
+ cards.forEach(card=>{
+  card.hidden=(group!=='all'&&group!==card.dataset.group)||!normalize(card.textContent).includes(query);
+  if(!card.hidden)visible++;
+ });
+ document.getElementById('count').textContent=visible?visible+' trò chơi':'Không tìm thấy trò chơi phù hợp';
+}
+filters.forEach(button=>button.addEventListener('click',()=>{
+ group=button.dataset.filter;
+ filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ show();
+}));
+search.addEventListener('input',show);
+</script></body></html>

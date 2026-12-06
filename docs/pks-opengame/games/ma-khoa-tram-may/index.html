@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mã khóa trạm máy</title><style>:root{--accent:#98e9e2;--glow:#24525c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,var(--glow),#101925 72%);color:#fff5e2;font:16px system-ui;min-height:100svh}main{max-width:510px;margin:auto;padding:24px 17px}h1{font-size:clamp(28px,7vw,43px);margin:0;color:var(--accent)}p{color:#e0e9e2;line-height:1.5}button{background:#243a42;color:#fff5e2;border:1px solid #70878a;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.57;cursor:default}.primary{background:var(--accent);color:#142126;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.grid{display:grid;gap:6px}.grid button{padding:0;min-width:0;aspect-ratio:1;font-size:clamp(16px,6vw,29px)}#msg{min-height:3em}.stat{color:var(--accent);font-weight:700}.panel{padding:13px;background:#142b33;border-radius:12px;margin:12px 0}.ok{background:#245b45}.bad{background:#71354a}meter{width:100%;height:22px}ol{padding-left:24px}strong{color:var(--accent)}</style></head><body><main><h1>Mã khóa trạm máy</h1><p>Chọn 4 ký hiệu khác nhau. Sau mỗi lượt, trạm báo số ký hiệu <b>đúng vị trí</b> và số ký hiệu <b>đúng nhưng lệch chỗ</b>.</p><div class="row" id="palette"></div><div class="panel stat" id="guess"></div><div class="row"><button class="primary" id="check">Thử mã</button><button id="clear">Xóa lượt nhập</button><button id="reset">Mã mới</button></div><ol id="log"></ol><p id="msg" aria-live="polite"></p></main><script>
+const get=id=>document.getElementById(id);
+const icons=['☀','☾','◆','▲','♣','✚'];
+let secret,guess,turn,finished;
+function shuffle(){const a=[...icons];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,4);}
+function reset(){secret=shuffle();guess=[];turn=0;finished=false;get('log').replaceChildren();get('msg').textContent='Còn 6 lượt thử.';draw();}
+function draw(){get('guess').textContent=guess.concat(Array(4-guess.length).fill('□')).join('   ');get('check').disabled=finished||guess.length!==4;get('palette').querySelectorAll('button').forEach((b,i)=>b.disabled=finished||guess.length===4||guess.includes(icons[i]));}
+icons.forEach(icon=>{const b=document.createElement('button');b.textContent=icon;b.onclick=()=>{if(!finished&&guess.length<4&&!guess.includes(icon)){guess.push(icon);draw();}};get('palette').append(b);});
+get('clear').onclick=()=>{if(!finished){guess=[];draw();}};
+get('check').onclick=()=>{
+ if(finished||guess.length!==4)return;
+ const exact=guess.filter((a,i)=>a===secret[i]).length;
+ const shifted=guess.filter(a=>secret.includes(a)).length-exact;
+ const li=document.createElement('li');li.textContent=guess.join(' ')+' · '+exact+' đúng vị trí, '+shifted+' lệch vị trí';get('log').append(li);
+ turn++;finished=exact===4||turn===6;
+ get('msg').textContent=exact===4?'Mở khóa thành công sau '+turn+' lượt!':finished?'Hết lượt. Mã là '+secret.join(' ')+'.':'Còn '+(6-turn)+' lượt thử.';
+ guess=[];draw();
+};
+get('reset').onclick=reset;reset();
+</script></body></html>

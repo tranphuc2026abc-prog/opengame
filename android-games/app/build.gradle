@@ -26,5 +26,6 @@ android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/pks-a
 tasks.named('preBuild').configure { dependsOn 'syncGames' }
 
 dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.webkit:webkit:1.12.1'
 }

@@ -1,0 +1,45 @@
+name: PKS Android build
+on:
+  push:
+    branches: [feature/pks-mini-game-android]
+    paths:
+      - 'android-games/**'
+      - '.github/workflows/pks-android.yml'
+      - 'docs/pks-opengame/games/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pks-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build APK and unsigned release bundle
+        working-directory: android-games
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
+      - name: Verify bundled game assets
+        run: |
+          for game in chuyen-bay-qua-ban duong-truyen-ban-lang thu-thach-tin-hoc; do
+            unzip -Z1 android-games/app/build/outputs/apk/debug/app-debug.apk | grep -Fx "assets/games/$game/index.html"
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pks-android-build
+          path: |
+            android-games/app/build/outputs/apk/debug/app-debug.apk
+            android-games/app/build/outputs/bundle/release/app-release.aab

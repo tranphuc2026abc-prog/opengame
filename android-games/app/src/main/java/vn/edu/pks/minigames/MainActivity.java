@@ -6,6 +6,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
@@ -31,7 +33,20 @@ public final class MainActivity extends ComponentActivity {
         getWindow().setBackgroundDrawableResource(android.R.color.black);
         gameView = new WebView(this);
         gameView.setBackgroundColor(0xff152b2d);
-        gameView.setOnApplyWindowInsetsListener((view, insets) -> {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setBackgroundColor(0xff152b2d);
+        Button catalogButton = new Button(this);
+        catalogButton.setText("Kho game");
+        catalogButton.setAllCaps(false);
+        catalogButton.setOnClickListener(view -> {
+            if (!HOME.equals(gameView.getUrl())) gameView.loadUrl(HOME);
+        });
+        layout.addView(catalogButton, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        layout.addView(gameView, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        layout.setOnApplyWindowInsetsListener((view, insets) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets edges = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(edges.left, edges.top, edges.right, edges.bottom);
@@ -58,7 +73,7 @@ public final class MainActivity extends ComponentActivity {
                 return assets.shouldInterceptRequest(request.getUrl());
             }
         });
-        setContentView(gameView);
+        setContentView(layout);
         if (state == null || gameView.restoreState(state) == null) gameView.loadUrl(HOME);
     }
 

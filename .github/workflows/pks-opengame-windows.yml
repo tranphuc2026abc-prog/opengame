@@ -27,7 +27,6 @@ jobs:
       - run: npm ci --include=optional --no-audit --no-fund
       - run: npm run typecheck:studio
       - run: npm run build:studio
-      - run: npm run test:studio
       - name: Start Studio on loopback and verify HTTP
         shell: pwsh
         run: |
@@ -44,3 +43,6 @@ jobs:
           if ($game.StatusCode -ne 200) { throw 'Game Studio failed to load' }
       - name: Play game smoke tests in headless Chrome
         run: node docs/pks-opengame/test-games.mjs
+      - name: Run Studio unit and component tests
+        timeout-minutes: 8
+        run: npm run test:studio

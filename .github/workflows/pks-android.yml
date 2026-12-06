@@ -38,9 +38,22 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
       - name: Verify bundled game assets
         run: |
-          for game in chuyen-bay-qua-ban duong-truyen-ban-lang thu-thach-tin-hoc; do
-            unzip -Z1 android-games/app/build/outputs/apk/debug/app-debug.apk | grep -Fx "assets/games/$game/index.html"
-          done
+          python3 - <<'PY'
+          import pathlib, re, zipfile
+          catalog = pathlib.Path('android-games/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          expected = {'assets/' + game for game in re.findall(r'href="(games/[a-z0-9-]+/index\.html)"', catalog)}
+          assert expected, 'Empty game catalog'
+          archives = (
+              ('android-games/app/build/outputs/apk/debug/app-debug.apk', ''),
+              ('android-games/app/build/outputs/bundle/release/app-release.aab', 'base/'),
+          )
+          for archive, prefix in archives:
+              with zipfile.ZipFile(archive) as bundle:
+                  bundled = {name.removeprefix(prefix) for name in bundle.namelist()
+                             if name.startswith(prefix + 'assets/games/') and name.endswith('/index.html')}
+              assert expected == bundled, (archive, expected - bundled, bundled - expected)
+              print(f'{archive}: verified {len(bundled)} games')
+          PY
       - uses: actions/upload-artifact@v6
         with:
           name: pks-android-build

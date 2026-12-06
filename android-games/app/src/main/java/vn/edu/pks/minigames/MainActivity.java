@@ -14,8 +14,15 @@ public final class MainActivity extends ComponentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/index.html";
     private WebView gameView;
-    private final OnBackPressedCallback backToCatalog = new OnBackPressedCallback(false) {
-        @Override public void handleOnBackPressed() { gameView.goBack(); }
+    private final OnBackPressedCallback backToCatalog = new OnBackPressedCallback(true) {
+        @Override public void handleOnBackPressed() {
+            if (HOME.equals(gameView.getUrl())) {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            } else {
+                gameView.loadUrl(HOME);
+            }
+        }
     };
 
     @Override
@@ -41,11 +48,6 @@ public final class MainActivity extends ComponentActivity {
         gameView.getSettings().setBlockNetworkLoads(true);
         getOnBackPressedDispatcher().addCallback(this, backToCatalog);
         gameView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
-                backToCatalog.setEnabled(view.canGoBack());
-            }
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"https".equals(request.getUrl().getScheme()) || !HOST.equals(request.getUrl().getHost());

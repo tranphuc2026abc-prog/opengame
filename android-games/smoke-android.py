@@ -37,6 +37,9 @@ for card, content in (
 ):
     tap(card)
     node_with(content)
-    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    if card == 'Chuyến bay qua bản':
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    else:
+        tap('Kho game')
     node_with('Chọn trò chơi')
     print('Passed open and back:', card, flush=True)

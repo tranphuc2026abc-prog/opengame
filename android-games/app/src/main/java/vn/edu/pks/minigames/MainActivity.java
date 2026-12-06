@@ -1,0 +1,64 @@
+package vn.edu.pks.minigames;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.view.WindowInsets;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
+
+public final class MainActivity extends Activity {
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOST + "/assets/index.html";
+    private WebView gameView;
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setBackgroundDrawableResource(android.R.color.black);
+        gameView = new WebView(this);
+        gameView.setBackgroundColor(0xff152b2d);
+        gameView.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets edges = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                view.setPadding(edges.left, edges.top, edges.right, edges.bottom);
+            }
+            return insets;
+        });
+        WebViewAssetLoader assets = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
+        gameView.getSettings().setJavaScriptEnabled(true);
+        gameView.getSettings().setDomStorageEnabled(true);
+        gameView.getSettings().setAllowFileAccess(false);
+        gameView.getSettings().setAllowContentAccess(false);
+        gameView.getSettings().setBlockNetworkLoads(true);
+        gameView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !"https".equals(request.getUrl().getScheme()) || !HOST.equals(request.getUrl().getHost());
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assets.shouldInterceptRequest(request.getUrl());
+            }
+        });
+        setContentView(gameView);
+        if (state == null || gameView.restoreState(state) == null) gameView.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        gameView.saveState(state);
+        super.onSaveInstanceState(state);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (gameView.canGoBack()) gameView.goBack();
+        else super.onBackPressed();
+    }
+}

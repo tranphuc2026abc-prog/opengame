@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chuyến bay qua bản</title><style>
+*{box-sizing:border-box}body{margin:0;background:#141e29;color:#f8f0dc;font:16px system-ui;min-height:100svh}main{width:min(94%,520px);margin:auto;padding:18px 0}h1{color:#f6cc81;margin:0;font-size:clamp(25px,7vw,42px)}p{margin:8px 0;color:#c5d7d2}canvas{display:block;width:100%;height:auto;border:1px solid #42655a;border-radius:15px;background:#283e39;touch-action:none}.hud{display:flex;justify-content:space-between;gap:6px;margin:12px 0;font-weight:700}button{font:inherit;font-weight:700;padding:10px 16px;background:#f6cc81;border:0;border-radius:9px;cursor:pointer;color:#1b2833;touch-action:manipulation}button:focus-visible{outline:3px solid white}#result{min-height:3em}.gold{color:#f6cc81}</style>
+<main><h1>Chuyến bay qua bản</h1><p>Chạm vào điểm đến hoặc dùng phím mũi tên. Né mây giông, giao hàng rồi về căn cứ trước khi hết pin.</p><div class="hud"><span id="cargo"></span><span id="clock"></span><span id="best"></span></div><canvas id="field" width="400" height="450" aria-label="Bản đồ drone, ba điểm giao hàng và căn cứ"></canvas><p id="result" aria-live="polite"></p><button id="play">Cất cánh</button></main>
+<script>
+const W=400,H=450,DURATION=60,HOME={x:200,y:400};
+const villages=[{x:72,y:265},{x:327,y:211},{x:166,y:81}];
+const canvas=document.getElementById('field'), ctx=canvas.getContext('2d');
+const get=id=>document.getElementById(id),keys=new Set();
+const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+let mode, drone, landed, target, time, previous, hitAt, best=null;
+try{const value=localStorage.getItem('pks-flight-record');if(value!==null)best=Number(value);}catch{}
+function reset(){
+ mode='ready';drone={...HOME};landed=new Set();target=null;keys.clear();time=DURATION;previous=null;hitAt=-10000;
+ get('result').textContent='Giao đủ 3 kiện và trở về vòng vàng ở phía dưới.';
+ get('play').textContent='Cất cánh';
+ draw(0);hud();
+}
+function begin(){reset();mode='flight';get('play').textContent='Bay lại';}
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function storms(t){return [{x:200+119*Math.sin(t*.58),y:153,r:33},{x:197+133*Math.sin(t*.7+1.1),y:313,r:34}];}
+function tick(dt,now){
+ time=Math.max(0,time-dt);
+ let dx=0,dy=0;
+ for(const k of keys){dx+=directions[k][0];dy+=directions[k][1];}
+ if(!dx&&!dy&&target){dx=target.x-drone.x;dy=target.y-drone.y;}
+ const mag=Math.hypot(dx,dy);
+ if(mag){const v=keys.size?127*dt:Math.min(mag,127*dt);drone.x=Math.max(12,Math.min(W-12,drone.x+dx*v/mag));drone.y=Math.max(12,Math.min(H-12,drone.y+dy*v/mag));}
+ if(now-hitAt>1600&&storms((DURATION-time)).some(s=>distance(s,drone)<s.r)){
+  hitAt=now;time=Math.max(0,time-9);get('result').textContent='Gặp mây giông. Mất 9 giây pin.';
+ }
+ villages.forEach((p,i)=>{if(distance(drone,p)<23&&!landed.has(i)){landed.add(i);get('result').textContent=landed.size===3?'Đủ hàng. Quay về vòng vàng!':'Đã giao kiện hàng '+landed.size+'/3.';}});
+ if(time===0){mode='lost';get('result').textContent='Hết pin. Thử đổi thứ tự giao hàng để né giông.';}
+ else if(landed.size===3&&distance(drone,HOME)<23){
+  mode='won';const score=Math.round((DURATION-time)*10)/10;
+  if(best===null||score<best){best=score;try{localStorage.setItem('pks-flight-record',String(best));}catch{}}
+  get('result').textContent='Hoàn thành chuyến bay trong '+score+' giây tính cả hao pin.';
+ }
+}
+function hud(){get('cargo').textContent='Hàng '+landed.size+'/3';get('clock').textContent='Pin '+Math.ceil(time)+'s';get('best').textContent=best===null?'Kỷ lục —':'Kỷ lục '+best+'s';}
+function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function draw(t){
+ ctx.fillStyle='#25483e';ctx.fillRect(0,0,W,H);
+ for(let j=0;j<6;j++){ctx.strokeStyle=j%2?'#3f6650':'#537759';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,37+68*j);ctx.bezierCurveTo(107,-17+68*j,215,128+68*j,400,32+68*j);ctx.stroke();}
+ ctx.strokeStyle='#437385';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(275,0);ctx.bezierCurveTo(133,125,329,256,267,450);ctx.stroke();
+ for(const s of storms(t)){circle(s.x,s.y,s.r,'#32334b');circle(s.x-12,s.y-4,12,'#595975');circle(s.x+8,s.y-7,15,'#595975');ctx.fillStyle='#f4c968';ctx.font='bold 19px system-ui';ctx.fillText('ϟ',s.x-6,s.y+16);}
+ circle(HOME.x,HOME.y,24,'#e8b95d');circle(HOME.x,HOME.y,18,'#2c5149');
+ ctx.textAlign='center';ctx.fillStyle='#f6dd9a';ctx.font='bold 13px system-ui';ctx.fillText('CĂN CỨ',HOME.x,HOME.y+38);
+ villages.forEach((p,i)=>{circle(p.x,p.y,22,landed.has(i)?'#76c69a':'#eacb8a');ctx.fillStyle='#213d38';ctx.font='bold 17px system-ui';ctx.fillText(landed.has(i)?'✓':String(i+1),p.x,p.y+6);});
+ if(target&&mode==='flight')circle(target.x,target.y,4,'#e4ebc4');
+ ctx.strokeStyle='#f9ede0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(drone.x-13,drone.y);ctx.lineTo(drone.x+13,drone.y);ctx.moveTo(drone.x,drone.y-13);ctx.lineTo(drone.x,drone.y+13);ctx.stroke();
+ circle(drone.x,drone.y,8,'#ff8d5b');
+ ctx.textAlign='start';
+}
+canvas.addEventListener('pointerdown',e=>{if(mode!=='flight')return;const r=canvas.getBoundingClientRect();target={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};});
+document.addEventListener('keydown',e=>{if(mode==='flight'&&directions[e.key]){e.preventDefault();target=null;keys.add(e.key);}});
+document.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());
+get('play').onclick=begin;
+function frame(now){if(mode==='flight'){tick(Math.min(.05,(now-(previous??now))/1000),now);draw(DURATION-time);hud();}previous=now;requestAnimationFrame(frame);}
+reset();requestAnimationFrame(frame);
+</script></html>

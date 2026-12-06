@@ -1,0 +1,95 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Khám phá thế giới 3D</title><style>*{box-sizing:border-box}body{margin:0;background:#0c1524;color:#f0f7ff;font:17px system-ui}main{max-width:760px;margin:4vh auto;padding:24px}h1{font-size:clamp(24px,5vw,44px);margin:0 0 12px}p{line-height:1.55}button{background:#13324a;color:#fff;border:1px solid #4a7991;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:4px}button:hover,button:focus-visible{background:#24536d}button:disabled{opacity:.8;cursor:default}.good{background:#176744}.bad{background:#93344a}canvas{width:100%;height:auto;display:block;background:#111e32;border-radius:12px}#status{min-height:2em;color:#a8e7e0}</style><main><h1>Khám phá thế giới 3D</h1><p>Dùng phím mũi tên để di chuyển trên bản đồ 3D.</p><p id="stats"></p><canvas width="720" height="480" aria-label="Thế giới 3D và các tinh thể"></canvas><p id="status" aria-live="polite"></p><button id="reset">Chơi lại</button></main><script>
+const surface = document.querySelector('canvas');
+const ctx = surface.getContext('2d');
+const status = document.getElementById('status');
+const stats = document.getElementById('stats');
+const crystals = [[-3,3],[3,5],[-2,9],[3,12],[-3,15]];
+const portal = [0,17];
+const keys = new Set();
+const movement = {ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+let player, found, time, state, previous;
+function restart() {
+  player = [0,1];
+  found = new Set();
+  time = 45;
+  state = 'ready';
+  keys.clear();
+  status.textContent = 'Nhấn phím mũi tên để bắt đầu. Gom 5 tinh thể rồi đến cổng.';
+  draw();
+}
+function project(x,y,z) {
+  const scale = 540/(z+5);
+  return [surface.width/2+x*scale,80+(3.9-y)*scale];
+}
+function polygon(vertices,color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  vertices.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.closePath(); ctx.fill();
+}
+function block(x,z,size,height,colors) {
+  const [a,b,c,d] = [[x-size,0,z-size],[x+size,0,z-size],[x+size,0,z+size],[x-size,0,z+size]];
+  const [e,f,g,h] = [a,b,c,d].map(([px,,pz]) => [px,height,pz]);
+  polygon([a,e,h,d].map(v=>project(...v)),colors[1]);
+  polygon([b,c,g,f].map(v=>project(...v)),colors[1]);
+  polygon([a,b,f,e].map(v=>project(...v)),colors[0]);
+  polygon([e,f,g,h].map(v=>project(...v)),colors[2]);
+}
+function draw() {
+  const sky = ctx.createLinearGradient(0,0,0,480);
+  sky.addColorStop(0,'#07112b'); sky.addColorStop(1,'#543876');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,720,480);
+  for (let z=20;z>=0;z--) {
+    for (let x=-5;x<5;x++) {
+      polygon([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]].map(v=>project(...v)),
+        (x+z)%2 ? '#244359' : '#203b51');
+    }
+  }
+  const ready = found.size === crystals.length;
+  const actors = [{x:portal[0],z:portal[1],size:.55,height:1.6,colors:ready?['#29bd91','#168167','#a7ffe6']:['#7047a8','#4b3375','#bb88ff']}];
+  crystals.forEach(([x,z],i)=> {
+    if (!found.has(i)) actors.push({x,z,size:.25,height:.65,colors:['#dcaa35','#87601f','#fff3a4']});
+  });
+  actors.push({x:player[0],z:player[1],size:.3,height:.93,colors:['#379bfa','#265894','#b1e3ff']});
+  actors.sort((a,b)=>b.z-a.z).forEach(a=>block(a.x,a.z,a.size,a.height,a.colors));
+  stats.textContent = 'Tinh thể ' + found.size + '/5 · Điểm ' + (found.size*100) + ' · ' + Math.ceil(time) + ' giây';
+}
+function advance(dt) {
+  if (state !== 'playing') return;
+  let dx=0,dz=0;
+  for (const key of keys) { dx+=movement[key][0]; dz+=movement[key][1]; }
+  const scale = Math.hypot(dx,dz) || 1;
+  player[0] = Math.min(4.6,Math.max(-4.6,player[0]+dx*dt*5/scale));
+  player[1] = Math.min(19,Math.max(.45,player[1]+dz*dt*5/scale));
+  crystals.forEach(([x,z],i)=> {
+    if (found.has(i) || Math.hypot(x-player[0],z-player[1]) >= .68) return;
+    found.add(i);
+    status.textContent = found.size === 5 ? 'Cổng đã mở. Đi tới khối xanh ở cuối đường.' : 'Đã nhặt tinh thể!';
+  });
+  time = Math.max(0,time-dt);
+  if (found.size === 5 && Math.hypot(portal[0]-player[0],portal[1]-player[1]) < .8) {
+    state = 'won'; status.textContent = 'Hoàn thành nhiệm vụ! Bạn đã đưa đủ tinh thể qua cổng.';
+  } else if (time === 0) {
+    state = 'lost'; status.textContent = 'Hết thời gian. Chơi lại để tìm đường ngắn hơn.';
+  }
+}
+document.addEventListener('keydown', event => {
+  if (!Object.hasOwn(movement,event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  keys.add(event.key);
+  if (state === 'ready') state = 'playing';
+});
+document.addEventListener('keyup', event => keys.delete(event.key));
+window.addEventListener('blur',()=>keys.clear());
+document.getElementById('reset').onclick = restart;
+function frame(now) {
+  if (state === 'playing') {
+    advance(Math.min(.05,(now-(previous ?? now))/1000));
+    draw();
+  }
+  previous = now;
+  requestAnimationFrame(frame);
+}
+restart();
+requestAnimationFrame(frame);
+</script></html>

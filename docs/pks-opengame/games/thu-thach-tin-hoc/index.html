@@ -1,0 +1,62 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thử thách Tin học</title><style>*{box-sizing:border-box}body{margin:0;background:#0c1524;color:#f0f7ff;font:17px system-ui}main{max-width:760px;margin:4vh auto;padding:24px}h1{font-size:clamp(24px,5vw,44px);margin:0 0 12px}p{line-height:1.55}button{background:#13324a;color:#fff;border:1px solid #4a7991;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:4px}button:hover,button:focus-visible{background:#24536d}button:disabled{opacity:.8;cursor:default}.good{background:#176744}.bad{background:#93344a}canvas{width:100%;height:auto;display:block;background:#111e32;border-radius:12px}#status{min-height:2em;color:#a8e7e0}</style><main><h1>Thử thách Tin học</h1><p id="stats"></p><h2 id="question"></h2><div id="answers"></div><p id="status" aria-live="polite"></p><button id="next" hidden>Câu tiếp</button><button id="reset">Chơi lại</button></main><script>
+const questions = [
+  ['Thiết bị nào dùng để nhập văn bản?', ['Màn hình','Bàn phím','Máy in'],1],
+  ['Phần mở rộng nào thường dùng cho ảnh?', ['.png','.exe','.txt'],0],
+  ['Cách nào an toàn hơn khi nhận đường dẫn lạ?', ['Mở ngay','Chuyển cho mọi người','Kiểm tra người gửi'],2],
+  ['Ctrl + Z thường dùng để làm gì?', ['Hoàn tác','Lưu','Sao chép'],0],
+  ['Trong bảng tính, B3 chỉ ô ở đâu?', ['Cột B, hàng 3','Cột 3, hàng B','Hàng 2, cột 3'],0],
+  ['Hàm SUM trong bảng tính dùng để làm gì?', ['Đếm ô','Tính tổng','Tìm giá trị lớn nhất'],1],
+  ['Thuật toán là gì?', ['Một thiết bị','Một tệp ảnh','Dãy bước giải quyết vấn đề'],2],
+  ['Nơi nào giúp nhóm các tệp cùng chủ đề?', ['Thư mục','Con trỏ','Thanh cuộn'],0],
+  ['Mật khẩu nào phù hợp hơn trong các lựa chọn?', ['123456','matkhau','Một cụm từ dài, riêng cho từng tài khoản'],2],
+  ['Cần làm gì trước khi dùng hình ảnh của người khác?', ['Lấy ảnh trên mạng rồi dùng ngay','Kiểm tra giấy phép và ghi nguồn khi cần','Xóa tên tác giả'],1]
+];
+const select = id => document.getElementById(id);
+let index, score, deadline, locked, timer;
+function next() {
+  clearInterval(timer);
+  select('answers').replaceChildren();
+  select('next').hidden = true;
+  select('status').textContent = '';
+  if (index === questions.length) {
+    select('question').textContent = score >= 7 ? 'Hoàn thành thử thách!' : 'Cùng luyện thêm nhé!';
+    select('stats').textContent = 'Kết quả: ' + score + '/10';
+    return;
+  }
+  locked = false;
+  const [question, answers] = questions[index];
+  select('question').textContent = question;
+  answers.forEach((answer, choice) => {
+    const button = document.createElement('button');
+    button.textContent = answer;
+    button.onclick = () => finish(choice);
+    select('answers').append(button);
+  });
+  deadline = Date.now() + 20000;
+  tick();
+  timer = setInterval(tick, 150);
+}
+function tick() {
+  const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  select('stats').textContent = 'Câu ' + (index + 1) + '/10 · Điểm ' + score + ' · ' + seconds + ' giây';
+  if (!seconds) finish(-1);
+}
+function finish(choice) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timer);
+  const correct = questions[index][2];
+  if (choice === correct) score++;
+  [...select('answers').children].forEach((button, i) => {
+    button.disabled = true;
+    if (i === correct) button.classList.add('good');
+    if (i === choice && i !== correct) button.classList.add('bad');
+  });
+  select('status').textContent = choice === correct ? 'Chính xác!' : (choice < 0 ? 'Hết giờ. ' : 'Chưa đúng. ') + 'Đáp án: ' + questions[index][1][correct];
+  select('next').hidden = false;
+  select('next').focus();
+}
+select('next').onclick = () => { index++; next(); };
+select('reset').onclick = () => { index = 0; score = 0; next(); };
+select('reset').onclick();
+</script></html>

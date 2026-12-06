@@ -1,0 +1,69 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đường truyền bản làng</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#16514a,#0a1927 65%);color:#e6faf3;font:16px system-ui;min-height:100vh}main{width:min(92vw,490px);margin:auto;padding:23px 0}h1{font-size:clamp(26px,7vw,42px);color:#f8df9c;margin:0}p{color:#bfded5}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button,.pill{font:inherit;color:inherit;border:1px solid #507c79;background:#173a40;border-radius:9px;padding:8px 11px}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible{outline:3px solid #ffda7c}.board{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#091a24;padding:7px;border:1px solid #476767;border-radius:14px}.cell{aspect-ratio:1;position:relative;padding:0;border:0;background:#1a303d;color:#b5a579}.cell.blank{background:#0f222f}.cell.on{background:#174846;color:#55ebbb}.wire,.hub{position:absolute;background:currentColor}.hub{inset:39%;border-radius:50%}.wire.n,.wire.s{left:45%;width:10%;height:52%}.wire.n{top:0}.wire.s{bottom:0}.wire.e,.wire.w{top:45%;height:10%;width:52%}.wire.e{right:0}.wire.w{left:0}.node{position:absolute;inset:25%;display:grid;place-items:center;background:#19536c;color:#fff;border-radius:30%;font-size:clamp(10px,3vw,15px)}.on .node{background:#147252}#status{min-height:2.5em;color:#f5df9f}.row button:disabled{opacity:.42}
+</style><main><h1>Đường truyền bản làng</h1><p>Xoay các đoạn cáp để truyền tín hiệu từ trạm phát <b>S</b> đến các phòng máy <b>P</b>. Cáp nối đúng sẽ sáng xanh.</p><div class="row"><span class="pill" id="mission"></span><span class="pill" id="moves"></span></div><div class="board" id="board" aria-label="Bản đồ đường cáp"></div><p id="status" aria-live="polite"></p><div class="row"><button id="reset">Làm lại</button><button id="undo">Hoàn tác</button><button id="next">Màn tiếp</button></div></main>
+<script>
+const maps=[
+ ['Đến phòng máy',[[10,11,12,13]]],
+ ['Qua hai khúc cua',[[0,1,2,7,12,13,14]]],
+ ['Nối hai phòng máy',[[10,11,12,7,2],[10,11,12,17,22,23,24]]],
+ ['Phủ mạng toàn trường',[[12,11,10,5,0],[12,11,10,15,20],[12,7,2,3,4],[12,17,22,23,24]]]
+];
+const dirs=[[1,-5,4,'n','trên'],[2,1,8,'e','phải'],[4,5,1,'s','dưới'],[8,-1,2,'w','trái']];
+const qs=id=>document.getElementById(id);
+const rotate=m=>((m<<1)&15)|(m>>3);
+let stage=0, board, history, solved;
+function target(paths){
+ const cells=Array.from({length:25},()=>({m:0,type:''}));
+ cells[paths[0][0]].type='S';
+ for(const path of paths){
+  cells[path.at(-1)].type='P';
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1], b=path[i], [bit,,op]=dirs.find(d=>d[1]===b-a);
+   cells[a].m|=bit;cells[b].m|=op;
+  }
+ }
+ return cells;
+}
+function reached(){
+ const first=board.findIndex(t=>t.type==='S'), live=new Set([first]), queue=[first];
+ for(let i=0;i<queue.length;i++){
+  const a=queue[i];
+  for(const [bit,d,op] of dirs){
+   const b=a+d;
+   if(Math.abs(d)===1&&Math.floor(a/5)!==Math.floor(b/5))continue;
+   if(board[a].m&bit && board[b]?.m&op && !live.has(b)){live.add(b);queue.push(b);}
+  }
+ }
+ return live;
+}
+function start(){
+ board=target(maps[stage][1]);history=[];
+ board.forEach((t,i)=>{if(!t.type&&t.m){t.m=rotate(t.m);if(i%3===0)t.m=rotate(rotate(t.m));}});
+ qs('mission').textContent='Màn '+(stage+1)+'/'+maps.length+' · '+maps[stage][0];render();
+}
+function render(focus){
+ const live=reached(), rooms=board.flatMap((b,i)=>b.type==='P'?[i]:[]);
+ const count=rooms.filter(i=>live.has(i)).length;
+ solved=count===rooms.length;
+ qs('board').replaceChildren(...board.map((tile,i)=>{
+  const button=document.createElement('button'), connections=dirs.filter(d=>d[0]&tile.m);
+  button.className='cell'+(!tile.m?' blank':'')+(live.has(i)?' on':'');
+  button.disabled=!tile.m||!!tile.type;
+  button.setAttribute('aria-label',tile.type==='S'?'Trạm phát':tile.type==='P'?'Phòng máy':tile.m?'Xoay cáp, đầu cáp '+connections.map(d=>d[4]).join(', '):'Ô trống');
+  if(tile.m){const hub=document.createElement('i');hub.className='hub';button.append(hub);}
+  for(const d of connections){const wire=document.createElement('i');wire.className='wire '+d[3];button.append(wire);}
+  if(tile.type){const node=document.createElement('b');node.className='node';node.textContent=tile.type;button.append(node);}
+  button.onclick=()=>{if(solved)return;history.push([i,tile.m]);tile.m=rotate(tile.m);render(i);};
+  return button;
+ }));
+ if(focus!==undefined)qs('board').children[focus].focus();
+ qs('moves').textContent=history.length+' lượt xoay';
+ qs('undo').disabled=!history.length;qs('next').disabled=!solved;
+ qs('next').textContent=stage===maps.length-1?'Chơi từ đầu':'Màn tiếp';
+ qs('status').textContent=solved?(stage===maps.length-1?'Hoàn thành! Toàn bộ phòng máy đã có mạng.':'Kết nối thành công!'):'Phòng máy có mạng '+count+'/'+rooms.length;
+}
+qs('reset').onclick=start;
+qs('undo').onclick=()=>{const step=history.pop();if(step){board[step[0]].m=step[1];render(step[0]);}};
+qs('next').onclick=()=>{if(solved){stage=(stage+1)%maps.length;start();}};
+start();
+</script></html>

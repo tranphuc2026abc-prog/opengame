@@ -1,0 +1,61 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giải cứu Robot</title><style>*{box-sizing:border-box}body{margin:0;background:#0c1524;color:#f0f7ff;font:17px system-ui}main{max-width:760px;margin:4vh auto;padding:24px}h1{font-size:clamp(24px,5vw,44px);margin:0 0 12px}p{line-height:1.55}button{background:#13324a;color:#fff;border:1px solid #4a7991;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:4px}button:hover,button:focus-visible{background:#24536d}button:disabled{opacity:.8;cursor:default}.good{background:#176744}.bad{background:#93344a}canvas{width:100%;height:auto;display:block;background:#111e32;border-radius:12px}#status{min-height:2em;color:#a8e7e0}</style><main><h1>Giải cứu Robot</h1><p>Dùng phím mũi tên tìm đường đến pin vàng và cổng xanh. Thử hoàn thành bằng ít bước nhất.</p><p id="stats"></p><canvas width="512" height="384" aria-label="Bản đồ mê cung"></canvas><p id="status" aria-live="polite"></p><button id="next" hidden>Màn tiếp</button><button id="retry">Chơi lại màn</button><button id="reset">Về màn 1</button></main><script>
+const levels = [
+  ['########','#R..#..#','#.#.#E.#','#.#....#','#.B.##.#','########'],
+  ['########','#R#....#','#...##E#','###....#','#B..##.#','########'],
+  ['########','#R..#..#','###...##','#B..#E.#','#..#...#','########']
+];
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const status = document.getElementById('status');
+let level, total, points, x, y, battery, turns, won;
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  levels[level].forEach((row, iy) => [...row].forEach((tile, ix) => {
+    const wall = tile === '#';
+    ctx.fillStyle = wall ? '#35556b' : '#15293e';
+    ctx.fillRect(ix*64+1,iy*64+1,62,62);
+    if (tile === 'E' || (tile === 'B' && !battery)) {
+      ctx.fillStyle = tile === 'E' ? '#49d9b2' : '#ffd45a';
+      ctx.fillRect(ix*64+22,iy*64+22,20,20);
+    }
+  }));
+  ctx.fillStyle = '#79b6ff';
+  ctx.beginPath();
+  ctx.arc(x*64+32,y*64+32,20,0,Math.PI*2);
+  ctx.fill();
+  document.getElementById('stats').textContent = 'Màn ' + (level+1) + '/3 · Điểm ' + (total+points) + ' · ' + turns + ' bước';
+}
+function start() {
+  battery = false; turns = 0; points = 0; won = false;
+  y = levels[level].findIndex(row => row.includes('R'));
+  x = levels[level][y].indexOf('R');
+  status.textContent = 'Lấy pin màu vàng rồi đi đến cổng xanh.';
+  document.getElementById('next').hidden = true;
+  draw();
+}
+const directions = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
+document.addEventListener('keydown', event => {
+  const direction = directions[event.key];
+  if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (won) return;
+  const [dx,dy] = direction;
+  const tile = levels[level][y+dy]?.[x+dx];
+  if (!tile || tile === '#') { status.textContent = 'Có tường. Thử hướng khác.'; return; }
+  x += dx; y += dy; turns++;
+  if (tile === 'B' && !battery) { battery = true; points = 25; status.textContent = 'Đã lấy pin.'; }
+  if (tile === 'E') {
+    if (battery) {
+      points += Math.max(25,100-turns);
+      won = true;
+      status.textContent = level === 2 ? 'Đã giải cứu robot!' : 'Đã qua màn!';
+      document.getElementById('next').hidden = level === 2;
+    } else status.textContent = 'Cần lấy pin trước khi qua cổng.';
+  }
+  draw();
+});
+document.getElementById('next').onclick = () => { if (won && level < 2) { total += points; level++; start(); } };
+document.getElementById('retry').onclick = start;
+document.getElementById('reset').onclick = () => { total = 0; level = 0; start(); };
+document.getElementById('reset').onclick();
+</script></html>

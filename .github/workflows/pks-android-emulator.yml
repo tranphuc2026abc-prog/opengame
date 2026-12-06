@@ -1,0 +1,49 @@
+name: PKS Android emulator
+on:
+  push:
+    branches: [feature/pks-mini-game-android]
+    paths:
+      - 'android-games/**'
+      - '.github/workflows/pks-android-emulator.yml'
+      - 'docs/pks-opengame/games/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pks-android-emulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '15859902'
+          log-accepted-android-sdk-licenses: 'false'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - run: gradle -p android-games --no-daemon :app:assembleDebug
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check navigation on Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: python3 android-games/smoke-android.py

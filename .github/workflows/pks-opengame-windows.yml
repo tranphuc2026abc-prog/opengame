@@ -28,3 +28,19 @@ jobs:
       - run: npm run typecheck:studio
       - run: npm run build:studio
       - run: npm run test:studio
+      - name: Start Studio on loopback and verify HTTP
+        shell: pwsh
+        run: |
+          $env:MOTION_DATA_DIR = Join-Path $env:RUNNER_TEMP 'opengame-pks-workspace'
+          $env:MOTION_BIND_HOST = '127.0.0.1'
+          $env:MOTION_HEADLESS = '1'
+          $output = & node --experimental-strip-types preview.ts
+          if ($LASTEXITCODE -ne 0) { throw 'Studio did not start' }
+          $preview = ($output -join "`n" | ConvertFrom-Json).previewUrl
+          $origin = ([uri]$preview).GetLeftPart([System.UriPartial]::Authority)
+          $health = Invoke-RestMethod "$origin/api/health"
+          if ($health.service -ne 'motion-preview' -or !$health.ready) { throw 'Studio is not ready' }
+          $game = Invoke-WebRequest "$origin/game"
+          if ($game.StatusCode -ne 200) { throw 'Game Studio failed to load' }
+      - name: Play game smoke tests in headless Chrome
+        run: node docs/pks-opengame/test-games.mjs

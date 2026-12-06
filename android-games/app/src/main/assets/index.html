@@ -1,10 +1,21 @@
-<!doctype html>
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PKS Mini Games</title>
-<style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PKS Mini Games</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#faf0da;background:radial-gradient(ellipse at top,#28564c,#131e28 72%);font:16px system-ui}main{max-width:590px;margin:auto;padding:24px 17px}h1{margin:0;font-size:clamp(32px,8vw,48px);color:#f3ce87}p{color:#ccded4;line-height:1.45}a{display:grid;grid-template-columns:55px 1fr;gap:16px;align-items:center;text-decoration:none;color:inherit;background:#213839;border:1px solid #527068;border-radius:17px;padding:14px;margin:12px 0}a:focus-visible{outline:3px solid #f3ce87;outline-offset:3px}.mark{display:grid;place-items:center;width:55px;height:55px;border-radius:14px;background:#f3ce87;color:#172d2c;font-size:27px}strong,small{display:block}small{margin-top:4px;color:#ccded4}
-</style><main><h1>PKS Mini Games</h1><p>Chọn trò chơi. Có thể chơi ngoại tuyến.</p>
-<a href="games/chuyen-bay-qua-ban/index.html"><span class="mark" aria-hidden="true">✦</span><span><strong>Chuyến bay qua bản</strong><small>Phiêu lưu · Giao hàng trước khi hết pin</small></span></a>
-<a href="games/duong-truyen-ban-lang/index.html"><span class="mark" aria-hidden="true">⟐</span><span><strong>Đường truyền bản làng</strong><small>Giải đố · 4 màn nối mạng</small></span></a>
-<a href="games/thu-thach-tin-hoc/index.html"><span class="mark" aria-hidden="true">?</span><span><strong>Thử thách Tin học</strong><small>Trắc nghiệm · 10 câu</small></span></a>
-</main></html>
+
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}button{color:inherit;background:#213839;border:1px solid #527068;border-radius:999px;padding:8px 11px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#f3ce87;color:#172d2c;font-weight:700}button:focus-visible{outline:3px solid #f3ce87;outline-offset:2px}a[hidden]{display:none}#count{font-size:.89rem;color:#c9dbd1}</style></head><body><main><h1>PKS Mini Games</h1><p>Chọn trò chơi. Có thể chơi ngoại tuyến.</p><div class="filters" aria-label="Lọc trò chơi"><button data-filter="all" aria-pressed="true">Tất cả</button><button data-filter="nhanh" aria-pressed="false">Phản xạ</button><button data-filter="do" aria-pressed="false">Giải đố</button><button data-filter="tri" aria-pressed="false">Trí nhớ và kiến thức</button></div><p id="count" aria-live="polite">8 trò chơi</p><div id="catalog">
+<a data-group="nhanh" href="games/chuyen-bay-qua-ban/index.html"><span class="mark" aria-hidden="true">✦</span><span><strong>Chuyến bay qua bản</strong><small>Giao hàng trước khi hết pin</small></span></a>
+<a data-group="nhanh" href="games/nhip-den-hai-dang/index.html"><span class="mark" aria-hidden="true">◷</span><span><strong>Nhịp đèn hải đăng</strong><small>Canh nhịp để phát tín hiệu</small></span></a>
+<a data-group="do" href="games/duong-truyen-ban-lang/index.html"><span class="mark" aria-hidden="true">⟐</span><span><strong>Đường truyền bản làng</strong><small>4 màn nối mạng</small></span></a>
+<a data-group="do" href="games/ma-khoa-tram-may/index.html"><span class="mark" aria-hidden="true">⌗</span><span><strong>Mã khóa trạm máy</strong><small>Giải mã trong 6 lượt</small></span></a>
+<a data-group="do" href="games/kho-hang-tren-doi/index.html"><span class="mark" aria-hidden="true">▣</span><span><strong>Kho hàng trên đồi</strong><small>Đẩy kiện qua ba kho</small></span></a>
+<a data-group="do" href="games/vuon-rau-ba-ngay/index.html"><span class="mark" aria-hidden="true">✿</span><span><strong>Vườn rau ba ngày</strong><small>Lập lịch tưới để tối đa điểm</small></span></a>
+<a data-group="tri" href="games/cap-doi-sac-mau/index.html"><span class="mark" aria-hidden="true">◇</span><span><strong>Cặp đôi sắc màu</strong><small>Tìm cặp với ít lượt lật nhất</small></span></a>
+<a data-group="tri" href="games/thu-thach-tin-hoc/index.html"><span class="mark" aria-hidden="true">?</span><span><strong>Thử thách Tin học</strong><small>10 câu, có đồng hồ và tính điểm</small></span></a>
+</div></main><script>
+const filters=[...document.querySelectorAll('[data-filter]')], cards=[...document.querySelectorAll('#catalog a')];
+filters.forEach(button=>button.addEventListener('click',()=>{
+ filters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ let visible=0;
+ cards.forEach(card=>{card.hidden=button.dataset.filter!=='all'&&button.dataset.filter!==card.dataset.group;if(!card.hidden)visible++;});
+ document.getElementById('count').textContent=visible+' trò chơi';
+}));
+</script></body></html>

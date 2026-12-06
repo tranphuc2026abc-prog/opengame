@@ -1,0 +1,30 @@
+name: PKS OpenGame Windows validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/pks-opengame/**'
+      - '.github/workflows/pks-opengame-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26.11.1'
+          cache: npm
+      - name: Check Windows launcher prerequisites
+        shell: powershell
+        run: .\docs\pks-opengame\OpenGame.ps1 -Action Check
+      - run: npm ci --include=optional --no-audit --no-fund
+      - run: npm run typecheck:studio
+      - run: npm run build:studio
+      - run: npm run test:studio

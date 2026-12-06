@@ -12,18 +12,24 @@
 | 6 | Cặp đôi sắc màu | Ghi nhớ vị trí thẻ qua ba mức độ | Bản chơi |
 | 7 | Kho hàng trên đồi | Đẩy kiện vào đích qua ba bản đồ | Bản chơi |
 | 8 | Vườn rau ba ngày | Tối ưu điểm với số lượt tưới giới hạn | Bản chơi |
-| 9 | Chợ phiên tí hon | Ghép đơn hàng từ quầy với số chỗ mang có hạn | Thiết kế |
-| 10 | Cối nước đầu nguồn | Chuyển nước giữa các máng, giữ đủ lưu lượng | Thiết kế |
-| 11 | Sổ tay dấu chân | Đối chiếu ba manh mối để xác định động vật | Thiết kế |
-| 12 | Hạt giống theo gió | Ước lượng gió và độ nảy để đưa hạt tới bãi trồng | Thiết kế |
-| 13 | Nhịp chiêng đối đáp | Nghe và lặp lại chuỗi nhịp nguyên bản | Thiết kế |
-| 14 | Đội xe buổi sớm | Lập tuyến xe ghé đủ điểm trước giờ vào học | Thiết kế |
-| 15 | Góc nhìn trên đồi | Chọn vật cản và vị trí đứng để mở tầm quan sát | Thiết kế |
-| 16 | Lịch điện bản nhỏ | Xếp thiết bị vào các khung giờ theo công suất giới hạn | Thiết kế |
-| 17 | Ghép mảnh hoa văn | Xếp các mảnh nguyên bản theo quy tắc đối xứng | Thiết kế |
-| 18 | Chuyển thư qua đèo | Đặt điểm tiếp sức theo địa hình và thời gian vận chuyển | Thiết kế |
-| 19 | Chuỗi lệnh nhà kính | Xếp lệnh điều khiển để thu hoạch và tránh ô cấm | Thiết kế |
-| 20 | Truyện kể ba lựa chọn | Hội thoại phân nhánh về việc tổ chức ngày hội trường | Thiết kế |
+| 9 | Chợ phiên tí hon | Ghép đơn hàng từ quầy với số chỗ mang có hạn | Bản chơi |
+| 10 | Cối nước đầu nguồn | Chuyển nước giữa các máng, giữ đủ lưu lượng | Bản chơi |
+| 11 | Sổ tay dấu chân | Đối chiếu ba manh mối để xác định động vật | Bản chơi |
+| 12 | Hạt giống theo gió | Chọn lực ném, bù gió ngang để đưa hạt tới bãi trồng | Bản chơi |
+| 13 | Nhịp chiêng đối đáp | Nghe và lặp lại chuỗi nhịp nguyên bản | Bản chơi |
+| 14 | Đội xe buổi sớm | Lập tuyến xe ghé đủ điểm trước giờ vào học | Bản chơi |
+| 15 | Góc nhìn trên đồi | Đặt trạm quan sát để thấy tất cả cờ qua những khe giữa vách đá | Bản chơi |
+| 16 | Lịch điện bản nhỏ | Xếp thiết bị vào các khung giờ theo công suất giới hạn | Bản chơi |
+| 17 | Ghép mảnh hoa văn | Xếp các mảnh nguyên bản theo quy tắc đối xứng | Bản chơi |
+| 18 | Chuyển thư qua đèo | Chọn đường qua từng chặng sao cho đủ thời gian và sức | Bản chơi |
+| 19 | Chuỗi lệnh nhà kính | Xếp lệnh điều khiển để thu hoạch và tránh ô cấm | Bản chơi |
+| 20 | Truyện kể ba lựa chọn | Hội thoại phân nhánh về việc tổ chức ngày hội trường | Bản chơi |
+
+## Kết quả kiểm tra bản 0.2.0
+
+- Đã mở đủ 20 trang trên Chrome với màn hình giả lập 390 px. Bộ tìm kiếm không dấu, bộ lọc, điều hướng từ danh mục và kiểm tra tràn ngang đã qua.
+- Đã chạy các tình huống tương tác cho 17 game mới, gồm đường thắng của 12 game ở đợt cuối. Game xếp kho có ba màn đều có lời giải. Kiểm tra Chrome không ghi nhận ngoại lệ JavaScript.
+- Kiểm thử trên điện thoại Android thật và đánh giá người dùng còn chờ. Build Android và bài thử máy ảo được theo dõi trong Pull Request.
 
 ## Tiêu chí trước khi đưa vào bản phát hành
 

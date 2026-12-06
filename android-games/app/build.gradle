@@ -15,9 +15,13 @@ android {
     }
 }
 
+def catalogFile = file('src/main/assets/index.html')
+def listedGames = (catalogFile.text =~ /href="games\/([a-z0-9-]+\/index\.html)"/).collect { it[1] }
+
 tasks.register('syncGames', Sync) {
+    inputs.file(catalogFile)
     from('../../docs/pks-opengame/games') {
-        include 'chuyen-bay-qua-ban/index.html', 'duong-truyen-ban-lang/index.html', 'thu-thach-tin-hoc/index.html'
+        include listedGames
         into 'games'
     }
     into layout.buildDirectory.dir('generated/pks-assets')

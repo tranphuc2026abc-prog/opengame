@@ -1,18 +1,22 @@
 package vn.edu.pks.minigames;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/index.html";
     private WebView gameView;
+    private final OnBackPressedCallback backToCatalog = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { gameView.goBack(); }
+    };
 
     @Override
     public void onCreate(Bundle state) {
@@ -35,7 +39,13 @@ public final class MainActivity extends Activity {
         gameView.getSettings().setAllowFileAccess(false);
         gameView.getSettings().setAllowContentAccess(false);
         gameView.getSettings().setBlockNetworkLoads(true);
+        getOnBackPressedDispatcher().addCallback(this, backToCatalog);
         gameView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+                backToCatalog.setEnabled(view.canGoBack());
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"https".equals(request.getUrl().getScheme()) || !HOST.equals(request.getUrl().getHost());
@@ -56,9 +66,4 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
 
-    @Override
-    public void onBackPressed() {
-        if (gameView.canGoBack()) gameView.goBack();
-        else super.onBackPressed();
-    }
 }
